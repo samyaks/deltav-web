@@ -37,8 +37,24 @@ async function resolveFile(urlPath) {
   }
 }
 
+// This server does not read public/_redirects. Personal demo links
+// (/demo/atlas) and the retired /demo-access gate are the two rules it applies.
+const DEMO_WORD = /^\/demo\/([A-Za-z0-9]{2,40})\/?$/;
+
 const server = createServer(async (req, res) => {
-  const file = await resolveFile(req.url || "/");
+  const raw = req.url || "/";
+  const urlPath = decodeURIComponent(raw.split("?")[0]);
+  const query = raw.includes("?") ? raw.slice(raw.indexOf("?")) : "";
+
+  if (urlPath === "/demo-access" || urlPath === "/demo-access/") {
+    res.writeHead(302, { Location: "/demo/" + query });
+    return res.end();
+  }
+
+  let file = await resolveFile(raw);
+  // A missing /demo/<word> is the demo itself. Real files such as
+  // /demo/index.html still win, so the rewrite cannot loop.
+  if (!file && DEMO_WORD.test(urlPath)) file = await resolveFile("/demo/");
   if (!file) {
     res.writeHead(404, { "Content-Type": "text/plain" });
     return res.end("Not found");

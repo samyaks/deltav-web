@@ -2,26 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>
-(function () {
-  var open = false;
-  try { open = localStorage.getItem("dv_demo_access") === "1"; } catch (e) {}
-  if (!open) location.replace("/" + location.search + "#demo");
-})();
-</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Delta-V AI ROI demo</title>
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="/analytics.js" defer></script>
 <style>
 :root{
-  --bg:#0a0a0a; --card:rgba(17,17,19,.85); --line:#232326; --hair:#1c1c1f;
-  --hi:#f5f5f4; --text:#c9c9c7; --body:#b0b0ae; --muted:#8b8b90; --dim:#6a6a70; --faint:#58585e;
-  --coral:#ff8672; --coral-line:#5c332c; --coral-tint:rgba(255,134,114,.08);
-  --blue:#7aa5ff; --blue-line:#2c3a5c; --bar:#3f3f44;
+  --bg:#fafaf9; --card:rgba(255,255,255,.92); --line:#e0e0dc; --hair:#ececea;
+  --hi:#111113; --text:#2e2e30; --body:#45454a; --muted:#63636a; --dim:#74747c; --faint:#7c7c84;
+  --coral:#c2412d; --coral-line:#efc2b8; --coral-tint:rgba(194,65,45,.07);
+  --good:#17794a; --good-line:#b3d9c3; --warn:#8a5a00; --warn-line:#e3cc94;
+  --blue:#2f5fd0; --blue-line:#c3d1f3; --bar:#cfcfd3;
   --mono:'IBM Plex Mono',ui-monospace,monospace; --sans:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -31,7 +25,7 @@ button{font-family:inherit;cursor:pointer}
 :focus-visible{outline:1px solid var(--blue);outline-offset:2px}
 .lab{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .chrome{display:flex;align-items:center;gap:12px;padding:9px 14px;border-bottom:1px solid var(--hair)}
-.dots{display:flex;gap:6px}.dots i{width:9px;height:9px;border-radius:50%;background:#2a2a2d;display:block}
+.dots{display:flex;gap:6px}.dots i{width:9px;height:9px;border-radius:50%;background:#d4d4d0;display:block}
 .url{margin:0 auto;font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:3px 14px}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--hair)}
 .brand{display:flex;align-items:center;gap:12px}
@@ -51,11 +45,11 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 .tool{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:3px 7px}
 .typing{font-family:var(--mono);color:var(--faint);letter-spacing:.3em}
 .ask{border-top:1px solid var(--hair);padding:14px 18px;display:flex;flex-direction:column;gap:10px}
-.chip{align-self:flex-start;text-align:left;font-family:var(--mono);font-size:11px;color:var(--blue);background:rgba(122,165,255,.08);border:1px solid var(--blue-line);border-radius:999px;padding:7px 13px}
-.chip:hover{background:rgba(122,165,255,.16)}
+.chip{align-self:flex-start;text-align:left;font-family:var(--mono);font-size:11px;color:var(--blue);background:rgba(47,95,208,.07);border:1px solid var(--blue-line);border-radius:999px;padding:7px 13px}
+.chip:hover{background:rgba(47,95,208,.14)}
 .row{display:flex;gap:8px}
-.row input{flex:1;min-width:0;background:#0f0f11;border:1px solid var(--line);border-radius:4px;color:var(--hi);font-family:var(--sans);font-size:12.5px;padding:9px 11px}
-.send{font-family:var(--mono);font-size:10px;letter-spacing:.14em;background:var(--hi);color:#0a0a0a;border:0;border-radius:4px;padding:0 14px;font-weight:600}
+.row input{flex:1;min-width:0;background:#ffffff;border:1px solid var(--line);border-radius:4px;color:var(--hi);font-family:var(--sans);font-size:12.5px;padding:9px 11px}
+.send{font-family:var(--mono);font-size:10px;letter-spacing:.14em;background:var(--hi);color:#fafaf9;border:0;border-radius:4px;padding:0 14px;font-weight:600}
 .link{background:none;border:0;padding:0;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
 .link:hover{color:var(--hi)}
 .canvas{position:relative;padding:14px 18px 60px;min-width:0;overflow:hidden}
@@ -72,20 +66,21 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 .k{display:flex;flex-direction:column;gap:7px;background:none;border:0;padding:0;text-align:left;color:inherit;min-width:0}
 .k .n{font-family:var(--mono);font-size:30px;font-weight:600;color:var(--hi);line-height:1.1;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
 .k .n.sm{font-size:22px}
-.k .n.c{color:var(--coral)}
+.k .n.c{color:var(--coral)}.k .n.g{color:var(--good)}.k .n.w{color:var(--warn)}
 .k .of{font-family:var(--mono);font-size:11px;font-weight:400;color:var(--faint);text-transform:uppercase}
 .k .f{font-family:var(--mono);font-size:11px;color:var(--body);border-top:1px solid var(--hair);padding-top:8px;line-height:1.55}
 button.k:hover .lab{color:var(--hi)}
 .badge{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);border-radius:3px;padding:2px 6px;color:var(--body);white-space:nowrap}
 .badge.c{color:var(--coral);border-color:var(--coral-line)}
 .badge.b{color:var(--blue);border-color:var(--blue-line)}
-.badge.g{color:var(--hi);border-color:#3a3a3e}
+.badge.g{color:var(--good);border-color:var(--good-line)}
+.badge.w{color:var(--warn);border-color:var(--warn-line)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
 .seg button{background:none;border:0;color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:6px 10px}
-.seg button[aria-pressed=true]{background:rgba(255,255,255,.08);color:var(--hi)}
+.seg button[aria-pressed=true]{background:rgba(0,0,0,.06);color:var(--hi)}
 .inv h3{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--hi)}
 .inv .n{font-family:var(--mono);font-size:26px;font-weight:600;color:var(--hi);margin-top:12px}
-.inv .n.c{color:var(--coral)}
+.inv .n.c{color:var(--coral)}.inv .n.g{color:var(--good)}
 .note{font-size:12px;line-height:1.5;color:var(--muted)}
 .inv .note{margin:12px 0 0;border-top:1px solid var(--hair);padding-top:10px;margin-top:12px}
 .act{display:grid;grid-template-columns:22px minmax(0,1.5fr) 104px 104px minmax(120px,.9fr) 132px;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--hair)}
@@ -95,14 +90,14 @@ button.k:hover .lab{color:var(--hi)}
 .act .meta{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:5px;align-items:center;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
 .act .st b{display:block;font-family:var(--mono);font-size:16px;font-weight:600;color:var(--hi);line-height:1.2}
 .act .st span{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);line-height:1.35}
-.act .amt{font-family:var(--mono);font-size:18px;font-weight:600;color:var(--hi);white-space:nowrap}
+.act .amt{font-family:var(--mono);font-size:18px;font-weight:600;color:var(--good);white-space:nowrap}
 .act .amt span{font-size:10px;font-weight:400;letter-spacing:.1em;color:var(--muted);margin-left:4px}
-.act .bar{height:4px;background:#1c1c1f;border-radius:2px;margin-top:6px}.act .bar i{display:block;height:4px;border-radius:2px;background:#ff8672}
-.act .dots i{display:inline-block;width:5px;height:5px;border-radius:50%;background:#3f3f44;margin-right:2px}.act .dots i.on{background:#7aa5ff}
+.act .bar{height:4px;background:#ececea;border-radius:2px;margin-top:6px}.act .bar i{display:block;height:4px;border-radius:2px;background:var(--good)}
+.act .dots i{display:inline-block;width:5px;height:5px;border-radius:50%;background:#cfcfd3;margin-right:2px}.act .dots i.on{background:#2f5fd0}
 .act .bt{display:flex;gap:6px;justify-content:flex-end}.act .said{grid-column:2/-1}
 .btn{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;background:none;border:1px solid var(--line);border-radius:3px;color:var(--body);padding:5px 9px}
-.btn:hover{color:var(--hi);border-color:#3a3a3e}
-.btn.p{background:var(--hi);color:#0a0a0a;border-color:var(--hi);font-weight:600}
+.btn:hover{color:var(--hi);border-color:#b9b9b5}
+.btn.p{background:var(--hi);color:#fafaf9;border-color:var(--hi);font-weight:600}
 .said{font-family:var(--mono);font-size:11px;color:var(--blue);margin-top:8px}
 .tw{overflow-x:auto}
 table{width:100%;min-width:560px;border-collapse:collapse;font-family:var(--mono);font-size:12px}
@@ -110,29 +105,42 @@ th{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)
 th,td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--hair);white-space:nowrap}
 th:first-child,td:first-child{text-align:left;white-space:normal}
 td{color:var(--text)}
-tr.pool{cursor:pointer}tr.pool:hover td{background:rgba(255,255,255,.03)}
+tr.pool{cursor:pointer}tr.pool:hover td{background:rgba(0,0,0,.03)}
 tr.pool button,tr.line button{background:none;border:0;padding:0;font:inherit;text-align:left;color:var(--hi)}
 tr.line td{color:var(--muted);font-size:11.5px}tr.line td:first-child{padding-left:26px}
 tr.line button{color:var(--blue)}
 tr.tot td{color:var(--hi);font-weight:600;border-bottom:0}
-.dn{color:var(--hi)}.up{color:var(--coral)}
+.dn{color:var(--good)}.up{color:var(--coral)}td.w{color:var(--warn)}
+.legend{display:inline-flex;flex-wrap:wrap;gap:4px 14px}.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}
+a.brand,a.link{text-decoration:none}
 dl{display:grid;grid-template-columns:max-content 1fr;gap:5px 16px;margin:4px 0 6px;font-family:var(--sans);font-size:12px;white-space:normal}
 dt{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}dd{margin:0;color:var(--body)}
-.adv{display:grid;grid-template-columns:1fr auto;gap:12px;border:1px solid var(--blue-line);background:rgba(122,165,255,.06);border-radius:6px;padding:14px 16px;margin-top:10px}
+.adv{display:grid;grid-template-columns:1fr auto;gap:12px;border:1px solid var(--blue-line);background:rgba(47,95,208,.06);border-radius:6px;padding:14px 16px;margin-top:10px}
 .adv h4{margin:0;font-size:13.5px;font-weight:500;color:var(--hi)}
 button.inv{text-align:left;color:inherit;font:inherit;cursor:pointer}
-button.inv:hover{border-color:#3a3a3e}
+button.inv:hover{border-color:#b9b9b5}
 .open{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-top:10px;display:block}
-.lock{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+button.team{background:none;border:0;padding:0;font:inherit;color:var(--blue);text-align:left;cursor:pointer}
+button.team:hover{color:var(--hi)}
+tr.picked td{background:rgba(47,95,208,.06)}
 svg text{font-family:'IBM Plex Mono',monospace}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
-.dialog{background:#111113;border:1px solid var(--line);border-radius:6px;padding:24px;width:100%;max-width:420px}
-.dialog h2{margin:10px 0 6px;font-size:18px;font-weight:600;color:var(--hi)}
-.dialog input{width:100%;margin-top:8px;background:#0a0a0a;border:1px solid var(--line);border-radius:4px;color:var(--hi);font-size:14px;padding:11px 12px}
-.dialog input.bad{border-color:var(--coral-line)}
-.err{font-family:var(--mono);font-size:11px;color:var(--coral);min-height:18px;margin-top:6px}
-.err a{color:var(--coral)}
-.honeypot{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0)}
+.ask-links{display:flex;flex-wrap:wrap;gap:8px 14px}
+.tour-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:12px}
+.tour-actions .btn{min-height:44px;padding:10px 16px}
+.tour-count{margin-bottom:6px}
+.tour-h{margin:8px 0 0;font-size:16px;font-weight:600;color:var(--hi);line-height:1.35}
+.tour-follow{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-top:12px;width:100%}
+.row input:disabled,.send:disabled{opacity:1}
+.tour-follow textarea{width:100%;background:#ffffff;border:1px solid var(--line);border-radius:4px;color:var(--hi);font-family:var(--sans);font-size:13px;line-height:1.45;padding:9px 11px;resize:vertical;min-height:72px}
+.tour-on{outline:1px solid var(--blue);box-shadow:0 0 0 4px var(--blue-line),0 0 16px var(--blue-line);border-radius:6px}
+body.tour-dim .canvas .card{opacity:.45;transition:opacity .2s ease}
+body.tour-dim .canvas .card.tour-on,
+body.tour-dim .canvas .tour-on,
+body.tour-dim .canvas .tour-on .card{opacity:1}
+@media (prefers-reduced-motion:reduce){
+  .pin{animation:none}
+  body.tour-dim .canvas .card{transition:none}
+}
 @media (max-width:900px){
   .adv{grid-template-columns:1fr}
   .shell{grid-template-columns:1fr}
@@ -141,39 +149,53 @@ svg text{font-family:'IBM Plex Mono',monospace}
   .s8,.s7,.s5,.s4{grid-column:span 12}
   .act{grid-template-columns:1fr 1fr;gap:10px}.act .i{display:none}.act>div:nth-child(2),.act .bt,.act .said{grid-column:1/-1}
   .url{display:none}
+  body.touring #chat{overflow:visible;max-height:none}
+  .msg.tour-current{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;
+    padding:14px 16px calc(14px + env(safe-area-inset-bottom));
+    background:#ffffff;border-top:1px solid var(--line);
+    box-shadow:0 -8px 24px rgba(0,0,0,.12);
+    max-height:min(46vh,320px);overflow:auto;
+  }
+  body.touring .canvas{padding-bottom:300px}
+  body.touring .tour-on{scroll-margin-top:12px;scroll-margin-bottom:300px}
+  .tour-actions .link{min-height:44px;display:inline-flex;align-items:center}
 }
 </style>
 </head>
-<body>
+<body data-page="demo">
 <div class="chrome"><div class="dots"><i></i><i></i><i></i></div><div class="url">app.delta-v.dev/roi</div></div>
 <header>
-  <div class="brand">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 22 21H2L12 3Z" stroke="#f5f5f4" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  <a class="brand" href="/" aria-label="Delta-V home">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 22 21H2L12 3Z" stroke="#111113" stroke-width="1.6" stroke-linejoin="round"/></svg>
     <div><b>Delta-V</b><span class="lab">AI ROI</span></div>
-  </div>
-  <div class="status"><span class="lab">→ ROI ΔV · FY26 · 3 investments</span><span class="tag">Scripted demo</span></div>
+  </a>
+  <div class="status"><a class="link" href="/">← Back to deltav.info</a><span class="lab">→ ROI ΔV · FY26 · 3 investments</span><span class="tag">Scripted demo</span></div>
 </header>
 
 <div class="shell">
   <aside class="copilot" aria-label="Copilot">
     <div class="lab">Copilot · tools only, no raw data</div>
     <div id="chat" aria-live="polite"></div>
-    <div class="ask">
+    <div class="ask" id="tour-ask">
       <div class="lab" id="next-lab" style="color:var(--faint)">Try next</div>
       <button type="button" class="chip" id="chip"></button>
       <div class="row">
         <input id="ask" type="text" placeholder="Ask about ROI (demo is scripted)" aria-label="Ask about ROI">
         <button type="button" class="send" id="send">SEND</button>
       </div>
-      <button type="button" class="link" id="reset" hidden>↺ Restart demo</button>
+      <div class="ask-links">
+        <button type="button" class="link" id="replay" hidden>Replay tour</button>
+        <button type="button" class="link" id="reset" hidden>↺ Restart demo</button>
+      </div>
     </div>
   </aside>
 
   <main class="canvas">
     <svg class="streaks" id="streaks" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
-    <div class="bar"><span class="lab">Canvas · session only</span><span class="lab" style="color:var(--faint)">Charts pin here from chat →</span></div>
+    <div class="bar"><span class="lab">Canvas · session only</span><span class="lab legend"><span><i style="background:var(--good)"></i>Good</span><span><i style="background:var(--warn)"></i>Watch</span><span><i style="background:var(--coral)"></i>Bad</span></span></div>
     <div class="grid">
-      <section class="card s12">
+      <section class="card s12" id="tour-portfolio">
         <div class="head"><span class="lab">⋮⋮ Portfolio · get_portfolio_roi()</span>
           <div class="seg" role="group" aria-label="Which savings count">
             <button type="button" data-mode="all" aria-pressed="true">All savings</button>
@@ -202,16 +224,12 @@ svg text{font-family:'IBM Plex Mono',monospace}
         <p class="note" style="border-top:1px solid var(--hair);padding-top:10px;margin:12px 0 0">Every saving here is in the ledger, so the hard-only view gives the same 44%. The baseline was approved by finance before rollout.</p>
       </section>
       <section class="card s12 pin" id="p-act" hidden>
-        <div class="head"><span class="lab">⋮⋮ Pinned · what to do next · rank_actions()</span><span class="lab" style="color:var(--faint)">Impact / yr · <span style="color:#7aa5ff">●</span> confidence</span></div>
+        <div class="head"><span class="lab">⋮⋮ Pinned · what to do next · rank_actions()</span><span class="lab" style="color:var(--faint)">Impact / yr · <span style="color:#2f5fd0">●</span> confidence</span></div>
         <div id="acts"></div>
       </section>
       <section class="card s12 pin" id="p-pools" hidden>
         <div class="head"><span class="lab">⋮⋮ Pinned · cost pools · get_cost_pools()</span><span class="lab" style="color:var(--faint)">Pool → line → records table</span></div>
-        <div class="lock" id="lock" hidden>
-          <p class="note" style="margin:0">Enter a work email to open cost pools, line items and source records.</p>
-          <button type="button" class="btn p" id="unlock">Open the drill-down</button>
-        </div>
-        <div class="tw" id="pools" hidden></div>
+        <div class="tw" id="pools"></div>
       </section>
       <section class="card s12 pin" id="p-drill" hidden>
         <div class="head"><span class="lab" id="d-crumb"></span><button type="button" class="link" id="d-x">✕ Close</button></div>
@@ -219,23 +237,6 @@ svg text{font-family:'IBM Plex Mono',monospace}
       </section>
     </div>
   </main>
-</div>
-
-<div class="modal" id="gate" hidden>
-  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="gh">
-    <span class="tag">Keep going</span>
-    <h2 id="gh">See every number down to its source</h2>
-    <p class="note" style="margin:0">Enter your work email to open the cost pools, line items and source records.</p>
-    <form id="gf" novalidate>
-      <label class="lab" for="ge" style="display:block;margin-top:18px">Work email</label>
-      <input id="ge" type="email" autocomplete="email" placeholder="you@company.com" required>
-      <div class="err" id="gerr" role="alert"></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="submit" class="btn p" style="padding:9px 14px">Open the drill-down</button>
-        <button type="button" class="btn" id="gx" style="padding:9px 14px">Not now</button>
-      </div>
-    </form>
-  </div>
 </div>
 
 <script>
@@ -249,17 +250,24 @@ svg text{font-family:'IBM Plex Mono',monospace}
   var k=function(n){var a=Math.abs(n),s=n<0?"-":"";return s+"$"+(a>=1000?(a/1000).toFixed(3).replace(/\.?0+$/,"")+"M":a+"k")};
   var kk=function(v){return v===0?"$0":"$"+v.toLocaleString("en-US")+"k"};
   var pc=function(x){return Math.round(x*100)+"%"};
+  var WATCH={"Idle":1,"None connected":1,"Unknown":1,"Over 30 days ago":1};
+  var td=function(c){return '<td'+(WATCH[c]?' class="w"':'')+'>'+c+'</td>'};
 
   /* sample data, $K per year */
   var INV=[
     {name:"Support assistant",v:"Paying off",cls:"g",why:"Hard savings cover the AI bill three times over.",spend:220,hard:652,soft:0,invest:300,m:true},
-    {name:"Coding tools",v:"On track",cls:"b",why:"Pays off only when freed engineering time is counted. Hard savings do not cover the bill yet.",spend:310,hard:240,soft:399,invest:60,m:true,d:{crumb:"Coding tools · by team",r:"Seat owner mapped to team through the identity directory. Pull requests by author.",s:"Coding tool admin consoles, identity directory, GitHub",f:"Seats weekly, pull requests daily",
+    {name:"Coding tools",v:"On track",cls:"g",why:"Pays off only when freed engineering time is counted. Hard savings do not cover the bill yet.",spend:310,hard:240,soft:399,invest:60,m:true,d:{crumb:"Coding tools · by team",r:"Seat owner mapped to team through the identity directory. Pull requests by author.",s:"Coding tool admin consoles, identity directory, GitHub",f:"Seats weekly, pull requests daily",
       c:["Team","Seats","Active 30d","AI spend / yr","PRs merged","Cost / PR"],
       rw:[["Platform","48","46","$104k","2,810","$37"],["Growth","44","39","$92k","2,040","$45"],["Support engineering","26","17","$74k","525","$141"],["Data","22","16","$40k","610","$66"]],
       ft:["Total","140","118","$310k","5,985","$52"],
       ad:[{t:"Reclaim 22 seats with no activity in 30 days",w:"9 in Support engineering, 6 in Data, 5 in Growth, 2 in Platform. Each seat is $480 a year before usage.",v:11,ty:"Hard savings"},
-          {t:"Review Support engineering before changing its budget",w:"It pays $141 per pull request, 3.8 times Platform. High cost per outcome is a flag for review, not proof of waste: this team maintains the support assistant.",v:0,ty:"Review"}]}},
-    {name:"AI features in the product",v:"Not measurable yet",cls:"",why:"No outcome metric or approved baseline is connected.",spend:190,hard:0,soft:0,invest:220,m:false,d:{crumb:"AI features in the product · by feature",r:"API key and cloud project mapped to feature.",s:"Model provider usage API, cloud billing export",f:"Synced daily, last today",
+          {t:"Review Support engineering before changing its budget",w:"It pays $141 per pull request, 3.8 times Platform. High cost per outcome is a flag for review, not proof of waste: this team maintains the support assistant.",v:0,ty:"Review"}],
+      people:{"Support engineering":{crumb:"Coding tools · Support engineering · by person",note:"Usage by person shows adoption and idle seats. It is not a performance ranking.",
+        c:["Person","Seat","Last active","AI spend / yr","PRs merged"],
+        rw:[["Person A","Active","Today","$9.1k","96"],["Person B","Active","Today","$7.4k","71"],["Person C","Active","Yesterday","$6.2k","58"],["Person D","Active","3 days ago","$5.0k","44"],["Person E","Active","6 days ago","$4.3k","37"],["12 other active people","Active","Within 30 days","$37.7k","219"],["9 seats with no activity","Idle","Over 30 days ago","$4.3k","0"]],
+        ft:["Total","26 seats","17 active","$74k","525"],
+        ad:[{t:"Reclaim 9 seats with no activity in 30 days",w:"Nine seats had no activity in 30 days. Each seat is $480 a year.",v:4,ty:"Hard savings"}]}}}},
+    {name:"AI features in the product",v:"Not measurable yet",cls:"w",why:"No outcome metric or approved baseline is connected.",spend:190,hard:0,soft:0,invest:220,m:false,d:{crumb:"AI features in the product · by feature",r:"API key and cloud project mapped to feature.",s:"Model provider usage API, cloud billing export",f:"Synced daily, last today",
       c:["Feature","AI spend / yr","Outcome metric","Baseline"],
       rw:[["Search summaries","$112k","None connected","None"],["Smart replies","$51k","Reply acceptance, not tied to revenue","None"],["Auto-tagging","$27k","None connected","None"]],
       ft:["Total","$190k","",""],
@@ -285,7 +293,13 @@ svg text{font-family:'IBM Plex Mono',monospace}
     {t:"Reclaim 14 helpdesk seats with no login in 30 days",w:"14 of 75 remaining seats had no activity. Each costs $1,373 a year.",v:19,ty:"Hard savings",o:"IT",c:"High",b:"Seat activity, Oct 1 to 31",p:2,l:0,s:"Reclaim 14 idle helpdesk seats",st:[["14 / 75","seats idle 30 days"],["$1,373","per seat a year"]],sy:"Hard savings",ap:true},
     {t:"Set a budget for agent summaries",w:"Spend on summaries tripled since June with no change in handle time.",v:12,ty:"Cost cut",o:"Head of Support",c:"Medium",b:"Usage records and handle time, June 1 to Oct 31",p:3,l:1,s:"Set a budget for agent summaries",st:[["3x","spend since June"],["0","change in handle time"]],sy:"Cost cut",ap:true}
   ];
-  var S={mode:"all",step:0,open:true,busy:false,pend:null,op:-1,ol:-1};
+  var S={mode:"all",step:0,busy:false,op:-1,ol:-1,touring:false,tourStep:0,tourStarted:false,drill:null,team:"",useful:""};
+  function motion(){return window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";}
+  function scrollToTarget(el){
+    if(!el||!el.scrollIntoView)return;
+    var narrow=window.matchMedia("(max-width:900px)").matches;
+    el.scrollIntoView({behavior:motion(),block:narrow?"start":"center"});
+  }
 
   /* canvas */
   function portfolio(){
@@ -293,13 +307,13 @@ svg text{font-family:'IBM Plex Mono',monospace}
     var n=m.reduce(function(a,i){return a+net(i,S.mode)},0),iv=m.reduce(function(a,i){return a+i.invest},0),r=(n-iv)/iv,low=r<.1;
     $("pk").innerHTML=
       '<div class="k"><span class="lab">AI spend / yr</span><div class="n">'+k(sp)+'</div></div>'+
-      '<div class="k"><span class="lab">Net savings / yr</span><div class="n">'+k(n)+'<span class="of">2 of 3 measured</span></div></div>'+
+      '<div class="k"><span class="lab">Net savings / yr</span><div class="n'+(n>0?" g":" c")+'">'+k(n)+'<span class="of">2 of 3 measured</span></div></div>'+
       '<div class="k"><span class="lab">One-time investment</span><div class="n">'+k(iv)+'</div></div>'+
-      '<div class="k"><span class="lab">Portfolio ROI · year 1</span><div class="n'+(low?" c":"")+'">'+pc(r)+(low?'<span class="badge c">Hard savings only</span>':'')+'</div></div>';
+      '<div class="k"><span class="lab">Portfolio ROI · year 1</span><div class="n'+(r<0?" c":low?" w":" g")+'">'+pc(r)+(low?'<span class="badge w">Hard savings only</span>':'')+'</div></div>';
     $("invs").innerHTML=INV.map(function(i){
       var r=i.m?roi(i,S.mode):null,neg=r!==null&&r<0;
       return '<button type="button" class="card s4 inv" data-inv="'+INV.indexOf(i)+'"><h3>'+i.name+'</h3><span class="badge '+i.cls+'">'+i.v+'</span>'+
-        '<div class="n'+(neg?" c":"")+'">'+(i.m?pc(r):"n/a")+' <span class="lab">ROI yr 1</span></div>'+
+        '<div class="n'+(neg?" c":i.m?" g":"")+'">'+(i.m?pc(r):"n/a")+' <span class="lab">ROI yr 1</span></div>'+
         '<div class="lab" style="margin-top:6px;color:var(--dim)">'+(i.m?"Net "+k(net(i,S.mode))+" on "+k(i.spend)+" AI spend":k(i.spend)+" AI spend, no baseline")+'</div>'+
         '<p class="note">'+i.why+'</p><span class="open">Open the breakdown ›</span></button>';
     }).join("");
@@ -314,23 +328,23 @@ svg text{font-family:'IBM Plex Mono',monospace}
       ["ROI 3 years","332%","($432k x 3 - $300k) / $300k = 332%. Assumes savings hold flat. Estimate."],
       ["Payback","8.3 mo","$300k / ($432k / 12) = 8.3 months"],
       ["Cost / resolved ticket","$16.30 → $11.98","$1,630k / 100,000 tickets, then $1,198k / 100,000 tickets"]];
-    $("kpis").innerHTML=K.map(function(x,i){return '<button type="button" class="k" data-k="'+i+'" aria-expanded="false"><span class="lab">'+x[0]+'</span><div class="n'+(x[1].length>8?" sm":"")+'">'+x[1]+'</div><div class="f" hidden>'+x[2]+'</div></button>'}).join("");
+    $("kpis").innerHTML=K.map(function(x,i){return '<button type="button" class="k" data-k="'+i+'" aria-expanded="false"><span class="lab">'+x[0]+'</span><div class="n'+(x[1].length>8?" sm":"")+(i===3||i===5||i===6?" g":"")+'">'+x[1]+'</div><div class="f" hidden>'+x[2]+'</div></button>'}).join("");
   }
   function chart(){
     var W=600,H=225,x=function(m){return 40+540*m/12},y=function(v){return 20+170*(140-v)/440},p=[];
     for(var m=0;m<=12;m++)p.push(x(m).toFixed(1)+","+y(-300+36*m).toFixed(1));
     var be=300/36;
     $("chart").innerHTML='<svg width="100%" viewBox="0 0 '+W+' '+H+'" style="display:block" role="img" aria-label="Cumulative net value starts at minus $300k and crosses zero in month 8.3">'+
-      '<line x1="40" y1="190" x2="580" y2="190" stroke="#232326"/>'+
-      '<line x1="40" y1="'+y(0)+'" x2="580" y2="'+y(0)+'" stroke="#7aa5ff" stroke-dasharray="6 5" opacity=".9"/>'+
-      '<text x="40" y="'+(y(0)-7)+'" font-size="10" fill="#7aa5ff">BREAK-EVEN $0</text>'+
-      '<polyline points="'+p.join(" ")+'" fill="none" stroke="#f5f5f4" stroke-width="2"/>'+
-      '<circle cx="'+x(be)+'" cy="'+y(0)+'" r="4" fill="#0a0a0a" stroke="#f5f5f4" stroke-width="2"/>'+
-      '<circle cx="'+x(12)+'" cy="'+y(132)+'" r="4" fill="#f5f5f4"/>'+
-      '<text x="574" y="'+(y(132)-9)+'" text-anchor="end" font-size="11" fill="#f5f5f4">+$132K AT MONTH 12</text>'+
-      '<text x="46" y="'+(y(-300)-8)+'" font-size="11" fill="#ff8672">-$300K INVESTED</text>'+
-      '<text x="'+x(be)+'" y="'+(y(0)+18)+'" text-anchor="middle" font-size="10" fill="#8b8b90">MONTH 8.3</text>'+
-      '<text x="40" y="210" font-size="10" fill="#6a6a70">M0</text><text x="'+x(6)+'" y="210" text-anchor="middle" font-size="10" fill="#6a6a70">M6</text><text x="580" y="210" text-anchor="end" font-size="10" fill="#6a6a70">M12</text></svg>';
+      '<line x1="40" y1="190" x2="580" y2="190" stroke="#e0e0dc"/>'+
+      '<line x1="40" y1="'+y(0)+'" x2="580" y2="'+y(0)+'" stroke="#2f5fd0" stroke-dasharray="6 5" opacity=".9"/>'+
+      '<text x="40" y="'+(y(0)-7)+'" font-size="10" fill="#2f5fd0">BREAK-EVEN $0</text>'+
+      '<polyline points="'+p.join(" ")+'" fill="none" stroke="#111113" stroke-width="2"/>'+
+      '<circle cx="'+x(be)+'" cy="'+y(0)+'" r="4" fill="#fafaf9" stroke="#111113" stroke-width="2"/>'+
+      '<circle cx="'+x(12)+'" cy="'+y(132)+'" r="4" fill="#17794a"/>'+
+      '<text x="574" y="'+(y(132)-9)+'" text-anchor="end" font-size="11" fill="#17794a">+$132K AT MONTH 12</text>'+
+      '<text x="46" y="'+(y(-300)-8)+'" font-size="11" fill="#c2412d">-$300K INVESTED</text>'+
+      '<text x="'+x(be)+'" y="'+(y(0)+18)+'" text-anchor="middle" font-size="10" fill="#63636a">MONTH 8.3</text>'+
+      '<text x="40" y="210" font-size="10" fill="#74747c">M0</text><text x="'+x(6)+'" y="210" text-anchor="middle" font-size="10" fill="#74747c">M6</text><text x="580" y="210" text-anchor="end" font-size="10" fill="#74747c">M12</text></svg>';
   }
   function acts(){
     $("acts").innerHTML=ACTS.map(function(a,i){
@@ -343,7 +357,7 @@ svg text{font-family:'IBM Plex Mono',monospace}
         '<div class="said" id="said'+i+'" hidden></div></div>';
     }).join("");
   }
-  var tg=function(t){return t==="hard"?'<span class="badge g">Hard savings</span>':t==="new"?'<span class="badge c">New cost</span>':'<span class="badge">No change</span>'};
+  var tg=function(t){return t==="hard"?'<span class="badge g">Hard savings</span>':t==="new"?'<span class="badge w">New cost</span>':'<span class="badge">No change</span>'};
   var dl=function(v){return v===0?"0":'<span class="'+(v<0?"dn":"up")+'">'+(v<0?"-":"+")+"$"+Math.abs(v)+"k</span>"};
   function pools(op,ol){
     S.op=op;S.ol=ol;
@@ -357,38 +371,59 @@ svg text{font-family:'IBM Plex Mono',monospace}
     });
     $("pools").innerHTML=h+'<tr class="tot"><td>Total workflow TCO</td><td></td><td>$1,630k</td><td>$1,198k</td><td>-$432k</td></tr></tbody></table>';
   }
-  function drill(o){
+  function suggestedHTML(list){
+    if(!list||!list.length) return '<p class="note" style="margin:14px 0 0;color:var(--faint)">No change suggested from this table.</p>';
+    return '<div class="lab" style="margin-top:18px;color:var(--blue)">Suggested from this table</div>'+list.map(function(a){
+      return '<div class="adv"><div><h4>'+a.t+'</h4><p class="note" style="margin:5px 0 0">'+a.w+'</p><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px"><span class="badge'+(a.ty==="Review"?" w":/saving|cut/i.test(a.ty)?" g":"")+'">'+a.ty+'</span><button type="button" class="btn" data-send="1">Send for approval</button></div><div class="said" hidden></div></div>'+
+        (a.v?'<div class="amt" style="font-family:var(--mono);font-size:20px;font-weight:600;color:var(--good);white-space:nowrap">'+k(a.v)+'<span style="display:block;font-size:10px;font-weight:400;letter-spacing:.14em;color:var(--muted)">/ YEAR</span></div>':'<div></div>')+'</div>';
+    }).join("");
+  }
+  function personBlock(o, team){
+    var person=o.people[team];
+    var crumb=person?person.crumb:("Coding tools · "+team+" · by person");
+    var h='<div class="person-block"><div class="lab" style="margin-top:18px">⋮⋮ Drill-down · '+crumb+'</div>';
+    if(!person) return h+'<p class="note" style="margin-top:8px">By-person view is not in this demo.</p></div>';
+    var rows=person.rw.map(function(r){return '<tr>'+r.map(function(c){return td(c)}).join("")+'</tr>'}).join("");
+    if(person.ft) rows+='<tr class="tot">'+person.ft.map(function(c){return td(c)}).join("")+'</tr>';
+    h+='<div class="tw" style="margin-top:12px"><table><thead><tr>'+person.c.map(function(c){return '<th>'+c+'</th>'}).join("")+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+    h+='<p class="note" style="margin-top:10px">'+person.note+'</p>'+suggestedHTML(person.ad)+'</div>';
+    return h;
+  }
+  function drill(o, opt){
+    opt=opt||{};
+    var team=opt.team||"";
+    var already=!$("p-drill").hidden && S.drill===o;
     var h='<dl><dt>Attribution rule</dt><dd>'+o.r+'</dd><dt>Source</dt><dd>'+o.s+'</dd>'+(o.i?'<dt>Records</dt><dd>'+o.i+'</dd>':'')+'<dt>Freshness</dt><dd>'+o.f+'</dd></dl>';
-    h+='<div class="tw" style="margin-top:12px"><table><thead><tr>'+o.c.map(function(c){return '<th>'+c+'</th>'}).join("")+'</tr></thead><tbody>'+
-      o.rw.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>'}).join("")+'</tr>'}).join("")+
-      (o.ft?'<tr class="tot">'+o.ft.map(function(c){return '<td>'+c+'</td>'}).join("")+'</tr>':'')+'</tbody></table></div>';
-    if(o.ad&&o.ad.length){h+='<div class="lab" style="margin-top:18px;color:var(--blue)">Suggested from this table</div>'+o.ad.map(function(a,i){
-      return '<div class="adv"><div><h4>'+a.t+'</h4><p class="note" style="margin:5px 0 0">'+a.w+'</p><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px"><span class="badge">'+a.ty+'</span><button type="button" class="btn" data-send="'+i+'">Send for approval</button></div><div class="said" id="sent'+i+'" hidden></div></div>'+
-        (a.v?'<div class="amt" style="font-family:var(--mono);font-size:20px;font-weight:600;color:var(--hi);white-space:nowrap">'+k(a.v)+'<span style="display:block;font-size:10px;font-weight:400;letter-spacing:.14em;color:var(--muted)">/ YEAR</span></div>':'<div></div>')+'</div>'}).join("")}
-    else h+='<p class="note" style="margin:14px 0 0;color:var(--faint)">No change suggested from this table.</p>';
-    $("d-crumb").textContent="⋮⋮ Drill-down · "+(o.crumb||o.n);$("d-body").innerHTML=h;$("p-drill").hidden=false;
-    track("demo_drill",{drill:o.crumb||o.n});
-    $("p-drill").scrollIntoView({behavior:"smooth",block:"start"});
+    var rows=o.rw.map(function(r){
+      var cells=r.map(function(c,ci){
+        if(ci===0 && o.people) return '<td><button type="button" class="team" data-team="'+c+'" aria-pressed="'+(team===c?'true':'false')+'">'+c+'</button></td>';
+        return td(c);
+      }).join("");
+      return '<tr'+(o.people&&team===r[0]?' class="picked"':'')+'>'+cells+'</tr>';
+    }).join("");
+    if(o.ft) rows+='<tr class="tot">'+o.ft.map(function(c){return td(c)}).join("")+'</tr>';
+    h+='<div class="tw" style="margin-top:12px"><table><thead><tr>'+o.c.map(function(c){return '<th>'+c+'</th>'}).join("")+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+    h+=suggestedHTML(o.ad);
+    if(team && o.people) h+=personBlock(o, team);
+    $("d-crumb").textContent="⋮⋮ Drill-down · "+(o.crumb||o.n);
+    $("d-body").innerHTML=h;
+    $("p-drill").hidden=false;
+    if(!already) track("demo_drill",{drill:o.crumb||o.n});
+    if(team && o.people){
+      var person=o.people[team];
+      track("demo_drill",{drill:person?person.crumb:("Coding tools · "+team+" · by person")});
+    }
+    S.drill=o;S.team=team;
+    if(opt.scroll!==false && !S.touring) $("p-drill").scrollIntoView({behavior:motion(),block:"start"});
   }
   function line(pi,li){var p=POOLS[pi],l=p.l[li];pools(pi,li);drill({crumb:"Support assistant · "+p.n+" · "+l.n,r:l.r,s:l.s,i:l.i,f:l.f,c:l.c,rw:l.rw,ft:l.ft,ad:l.ad})}
   $("d-x").addEventListener("click",function(){$("p-drill").hidden=true});
   function streaks(){
     var f=function(n){var s=Math.sin(n)*43758.5453;return s-Math.floor(s)},h="";
     for(var i=0;i<72;i++){var a=i/72*Math.PI*2+f(i*7.3)*.18,r0=160+f(i*3.1)*300,r1=r0+60+f(i*5.7)*260;
-      h+='<line x1="'+(800+Math.cos(a)*r0).toFixed(1)+'" y1="'+(340+Math.sin(a)*r0).toFixed(1)+'" x2="'+(800+Math.cos(a)*r1).toFixed(1)+'" y2="'+(340+Math.sin(a)*r1).toFixed(1)+'" stroke="#f5f5f4" stroke-width="1" opacity="'+(.04+f(i*9.2)*.07).toFixed(3)+'"/>'}
+      h+='<line x1="'+(800+Math.cos(a)*r0).toFixed(1)+'" y1="'+(340+Math.sin(a)*r0).toFixed(1)+'" x2="'+(800+Math.cos(a)*r1).toFixed(1)+'" y2="'+(340+Math.sin(a)*r1).toFixed(1)+'" stroke="#111113" stroke-width="1" opacity="'+(.04+f(i*9.2)*.07).toFixed(3)+'"/>'}
     $("streaks").innerHTML=h;
   }
-
-  /* gate: unused once access is granted. The page redirects before paint otherwise. */
-  function unlock(){S.open=true;$("lock").hidden=true;$("pools").hidden=false}
-  function gate(fn){if(S.open){fn();return}S.pend=fn;$("gate").hidden=false;$("gerr").textContent="";$("ge").focus()}
-  function closeGate(){$("gate").hidden=true;S.pend=null}
-  $("gf").addEventListener("submit",function(e){e.preventDefault();
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($("ge").value.trim())){$("gerr").textContent="Enter a valid work email.";return}
-    $("gate").hidden=true;unlock();var f=S.pend;S.pend=null;if(f)f()});
-  $("gx").addEventListener("click",closeGate);
-  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("gate").hidden)closeGate()});
-  $("unlock").addEventListener("click",function(){gate(function(){pools(0,-1);track("demo_drill",{drill:"cost pools"})})});
 
   /* scripted chat */
   var CHIPS=["is the support assistant paying off?","what should we change?","where did the $432k come from?","count hard savings only"];
@@ -396,7 +431,7 @@ svg text{font-family:'IBM Plex Mono',monospace}
     {tools:["get_portfolio_roi()"],text:"Across 3 AI investments you spend <b>$720k</b> a year. Two are measured: net savings of <b>$761k</b> on <b>$360k</b> invested, a portfolio ROI of <b>111%</b>. One is not measurable yet. The portfolio is on the canvas."},
     {tools:["get_investment()","get_payback()"],text:"Yes. Six Tier 1 roles were not backfilled and 56 helpdesk seats were dropped, saving <b>$652k</b> against <b>$220k</b> of new AI cost. Net <b>$432k</b>, ROI <b>44%</b> in year 1, payback in <b>8.3 months</b>. Cost per resolved ticket fell from $16.30 to $11.98. Pinned to the canvas.",show:["p-kpis","p-pay","p-why"]},
     {tools:["rank_actions()"],text:"Four changes, ranked by yearly impact times confidence. The largest is expanding to billing questions, <b>$96k</b>. The fastest is routing simple questions to a smaller model, <b>$26k</b>, already tested for two weeks. Each links to the lines behind it.",show:["p-act"]},
-    {tools:["get_cost_pools()","get_source_records()"],text:"Every dollar traces to a record. Tier 1 labor fell <b>$575k</b> across six position records, helpdesk seats fell <b>$77k</b> on two invoices, and AI added <b class=\"c\">$220k</b>. Open a pool, then a line, to get its records as a table with a suggested change.",show:["p-pools"],gate:true},
+    {tools:["get_cost_pools()","get_source_records()"],text:"Every dollar traces to a record. Tier 1 labor fell <b>$575k</b> across six position records, helpdesk seats fell <b>$77k</b> on two invoices, and AI added <b class=\"c\">$220k</b>. Open a pool, then a line, to get its records as a table with a suggested change.",show:["p-pools"]},
     {tools:["get_portfolio_roi(mode=hard)"],text:"On hard savings only, portfolio ROI drops from 111% to <b class=\"c\">1%</b>. The support assistant holds at 44% because all of its savings are in the ledger. Coding tools falls to <b class=\"c\">-217%</b>: its return is freed engineering time, which finance has not agreed to count.",mode:"hard"}
   ];
   function say(html,cls){var d=document.createElement("div");d.className="msg "+(cls||"");d.innerHTML=html;$("chat").appendChild(d);$("chat").scrollTop=$("chat").scrollHeight;return d}
@@ -406,35 +441,201 @@ svg text{font-family:'IBM Plex Mono',monospace}
       t.innerHTML='<div class="tools">'+b.tools.map(function(x){return '<span class="tool">'+x+'</span>'}).join("")+'</div><p>'+b.text+'</p>';
       if(b.mode)setMode(b.mode);
       (b.show||[]).forEach(function(id){$(id).hidden=false});
-      if(b.show){if(b.gate&&S.open)pools(3,-1);$(b.show[0]).scrollIntoView({behavior:"smooth",block:"start"})}
+      if(b.show) $(b.show[0]).scrollIntoView({behavior:motion(),block:"start"});
       $("chat").scrollTop=$("chat").scrollHeight;S.busy=false;ui();if(then)then();
     },800);
   }
-  function ui(){var more=S.step<CHIPS.length;$("chip").hidden=!more;$("next-lab").hidden=!more;if(more)$("chip").textContent=CHIPS[S.step];$("reset").hidden=S.step===0}
+  function ui(){
+    var more=!S.touring && S.step<CHIPS.length;
+    $("chip").hidden=!more;$("next-lab").hidden=!more;
+    if(S.step<CHIPS.length) $("chip").textContent=CHIPS[S.step];
+    $("reset").hidden=S.touring || S.step===0;
+    $("replay").hidden=S.touring;
+    $("ask").disabled=S.touring;$("send").disabled=S.touring;
+  }
   function advance(){
-    if(S.busy||S.step>=CHIPS.length)return;
-    var n=S.step+1,go=function(){say('<div class="lab">You</div><p>'+CHIPS[S.step]+'</p>',"user");S.step=n;$("ask").value="";ui();bot(n)};
-    if(BOT[n].gate)gate(go);else go();
+    if(S.busy||S.touring||S.step>=CHIPS.length)return;
+    var n=S.step+1;
+    say('<div class="lab">You</div><p>'+CHIPS[S.step]+'</p>',"user");S.step=n;$("ask").value="";ui();bot(n);
   }
   function setMode(m){S.mode=m;document.querySelectorAll("[data-mode]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.mode===m))});portfolio()}
-  function reset(){S.step=0;$("chat").innerHTML="";["p-kpis","p-pay","p-why","p-act","p-pools","p-drill"].forEach(function(id){$(id).hidden=true});setMode("all");pools(-1,-1);kpis();acts();ui();bot(0);window.scrollTo(0,0)}
+  function reset(){
+    if(S.touring)return;
+    S.step=0;S.drill=null;S.team="";S.useful="";
+    $("chat").innerHTML="";
+    ["p-kpis","p-pay","p-why","p-act","p-pools","p-drill"].forEach(function(id){$(id).hidden=true});
+    clearHighlight();document.body.classList.remove("tour-dim","touring");
+    setMode("all");pools(-1,-1);kpis();acts();ui();bot(0);window.scrollTo(0,0);
+  }
   $("chip").addEventListener("click",advance);$("send").addEventListener("click",advance);
   $("ask").addEventListener("keydown",function(e){if(e.key==="Enter")advance()});
   $("reset").addEventListener("click",reset);
 
+  /* copilot tour */
+  var TOUR_KEY="dv_tour_done";
+  function tourSaved(){try{return localStorage.getItem(TOUR_KEY)==="1";}catch(e){return false;}}
+  function saveTour(){try{localStorage.setItem(TOUR_KEY,"1");}catch(e){}}
+  function clearHighlight(){document.querySelectorAll(".tour-on").forEach(function(el){el.classList.remove("tour-on");});}
+  function retireTour(cur){
+    if(!cur) return;
+    cur.classList.remove("tour-current");
+    cur.querySelectorAll(".tour-actions,.tour-follow").forEach(function(el){el.remove();});
+  }
+  function tourSay(html){
+    retireTour(document.querySelector(".tour-current"));
+    return say(html,"tour-current");
+  }
+  function tourNav(){
+    return '<div class="tour-actions"><button type="button" class="btn p" data-tour="next">Next</button><button type="button" class="link" data-tour="back">Back</button><button type="button" class="link" data-tour="skip">Skip tour</button></div>';
+  }
+  function questionHTML(){
+    return '<div class="lab tour-count">6 / 6</div>'+
+      '<h2 class="tour-h" tabindex="-1">Would this be useful at your company?</h2>'+
+      '<div class="tour-actions" data-tour-yn>'+
+        '<button type="button" class="btn p" data-tour="yes">Yes</button>'+
+        '<button type="button" class="btn" data-tour="no">No</button>'+
+        '<button type="button" class="link" data-tour="back">Back</button>'+
+        '<button type="button" class="link" data-tour="skip">Skip tour</button>'+
+      '</div>'+
+      '<div class="tour-follow" data-tour-follow hidden>'+
+        '<label class="lab" data-tour-label></label>'+
+        '<textarea maxlength="500" rows="3" aria-label="Optional comment"></textarea>'+
+        '<div class="tour-actions">'+
+          '<button type="button" class="btn p" data-tour="send">Send</button>'+
+          '<button type="button" class="link" data-tour="dismiss">No thanks</button>'+
+        '</div>'+
+      '</div>';
+  }
+  var STEPS=[
+    {name:"portfolio",html:"Start here. All AI spend and what it returned, in one view: <b>$720k</b> a year across three investments, <b>111%</b> ROI on the two that can be measured. The third is marked not measurable yet, so it is never hidden inside an average.",targets:function(){return [$("tour-portfolio"),$("invs")];}},
+    {name:"coding",html:"Engineering usage, by team and by person. You see who has a seat, who is active, and what each team ships for the spend. Platform merges a pull request for <b>$37</b>. Support engineering has <b>9 seats</b> nobody has used in 30 days.",prepare:function(){drill(INV[1].d,{team:"Support engineering",scroll:false});},targets:function(){return [$("p-drill")];}},
+    {name:"actions",html:"It tells you what to change next. Four changes ranked by yearly impact and confidence, each with a dollar value and an owner.",prepare:function(){$("p-act").hidden=false;},targets:function(){return [$("p-act")];}},
+    {name:"pools",html:"Every number traces to a record. This <b>$575k</b> saving is six position records in the HR system, listed one by one. Finance can check it line by line.",prepare:function(){$("p-pools").hidden=false;line(0,0);},targets:function(){return [$("p-pools"),$("p-drill")];}},
+    {name:"ask",html:"In the product you ask your own questions here, in plain language. The same data is available through the Delta-V MCP server, so you can build it into your own dashboards and agents.",targets:function(){return [$("tour-ask")];}},
+    {name:"useful",targets:function(){return [];}}
+  ];
+  function showIntro(){
+    S.touring=true;S.tourStep=0;S.useful="";
+    clearHighlight();
+    document.body.classList.add("touring");
+    document.body.classList.remove("tour-dim");
+    ui();
+    tourSay('<p>This is sample data for a software company with three AI investments. I\'ll point out five things in about two minutes, then ask you one question.</p><div class="tour-actions"><button type="button" class="btn p" data-tour="show">Show me</button><button type="button" class="btn" data-tour="skip">Skip, I\'ll explore</button></div>');
+    var b=document.querySelector(".tour-current [data-tour=show]");
+    if(b) b.focus({preventScroll:true});
+  }
+  function showStep(n){
+    var step=STEPS[n-1];
+    if(!step) return;
+    S.touring=true;S.tourStep=n;
+    document.body.classList.add("touring");
+    if(step.prepare) step.prepare();
+    clearHighlight();
+    var targets=step.targets?step.targets():[],any=false;
+    targets.forEach(function(el){if(!el)return;el.classList.add("tour-on");any=true;});
+    document.body.classList.toggle("tour-dim",any);
+    ui();
+    tourSay(n===6?questionHTML():'<div class="lab tour-count">'+n+' / 6</div><p>'+step.html+'</p>'+tourNav());
+    track("demo_tour_step",{step:n,name:step.name});
+    var focusEl=document.querySelector(n===6?".tour-current .tour-h":".tour-current [data-tour=next]");
+    if(focusEl) focusEl.focus({preventScroll:true});
+    if(targets[0]) scrollToTarget(targets[0]);
+  }
+  function endTour(){
+    saveTour();
+    S.touring=false;S.tourStep=0;
+    clearHighlight();
+    document.body.classList.remove("touring","tour-dim");
+    ui();
+    if(window.matchMedia("(max-width:900px)").matches) window.scrollTo({top:0,behavior:motion()});
+  }
+  function skipTour(){
+    track("demo_tour_skip",{step:S.tourStep});
+    retireTour(document.querySelector(".tour-current"));
+    endTour();
+  }
+  function finishTour(){
+    var cur=document.querySelector(".tour-current");
+    if(cur){
+      cur.classList.remove("tour-current");
+      cur.innerHTML="<p>Thanks. That's all I wanted to know. The demo is yours to explore.</p>";
+    }
+    track("demo_tour_finish");
+    endTour();
+  }
+  function choose(answer){
+    track("demo_useful",{answer:answer});
+    S.useful=answer;
+    saveTour(); /* answered: do not replay the tour on the next visit */
+    var cur=document.querySelector(".tour-current");
+    if(!cur) return;
+    var yn=cur.querySelector("[data-tour-yn]");
+    var follow=cur.querySelector("[data-tour-follow]");
+    var lab=cur.querySelector("[data-tour-label]");
+    var prompt=answer==="yes"?"What would you want to see first?":"What's missing?";
+    if(yn) yn.hidden=true;
+    if(lab){lab.id="tour-prompt";lab.textContent=prompt;}
+    if(follow) follow.hidden=false;
+    var ta=cur.querySelector("textarea");
+    if(ta){ta.setAttribute("aria-labelledby","tour-prompt");ta.focus();}
+  }
+  function sendComment(){
+    var cur=document.querySelector(".tour-current");
+    var ta=cur&&cur.querySelector("textarea");
+    var text=(ta&&ta.value||"").replace(/^\s+|\s+$/g,"").slice(0,500);
+    if(!text) return;
+    track("demo_useful_comment",{answer:S.useful||"",comment:text});
+    finishTour();
+  }
+  function onShow(){
+    if(!S.tourStarted){track("demo_tour_start",{replay:false});S.tourStarted=true;}
+    showStep(1);
+  }
+  $("replay").addEventListener("click",function(){
+    if(S.touring) return;
+    S.tourStarted=true;
+    track("demo_tour_start",{replay:true});
+    showIntro();
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape" && S.touring){e.preventDefault();if(S.tourStep===6&&S.useful)finishTour();else skipTour();}
+  });
+
   document.addEventListener("click",function(e){
-    var t=e.target.closest("[data-mode],[data-k],[data-see],[data-ap],[data-l],[data-inv],[data-send],tr.pool");if(!t)return;
+    var tourBtn=e.target.closest && e.target.closest("[data-tour]");
+    if(tourBtn){
+      if(!S.touring || !tourBtn.closest(".tour-current")) return;
+      var kind=tourBtn.getAttribute("data-tour");
+      if(kind==="show") onShow();
+      else if(kind==="skip") skipTour();
+      else if(kind==="next"){if(S.tourStep<6) showStep(S.tourStep+1);}
+      else if(kind==="back"){if(S.tourStep<=1) showIntro(); else showStep(S.tourStep-1);}
+      else if(kind==="yes") choose("yes");
+      else if(kind==="no") choose("no");
+      else if(kind==="send") sendComment();
+      else if(kind==="dismiss") finishTour();
+      return;
+    }
+    var t=e.target.closest("[data-mode],[data-k],[data-see],[data-ap],[data-l],[data-inv],[data-send],[data-team],tr.pool");if(!t)return;
     if(t.dataset.mode)setMode(t.dataset.mode);
     else if(t.dataset.k){var f=t.querySelector(".f");f.hidden=!f.hidden;t.setAttribute("aria-expanded",String(!f.hidden))}
-    else if(t.dataset.see){var a=ACTS[+t.dataset.see];gate(function(){$("p-pools").hidden=false;line(a.p,a.l)})}
-    else if(t.dataset.inv){var iv=INV[+t.dataset.inv];gate(function(){if(iv.d)drill(iv.d);else{$("p-pools").hidden=false;pools(0,-1);track("demo_drill",{drill:iv.name});$("p-pools").scrollIntoView({behavior:"smooth",block:"start"})}})}
-    else if(t.dataset.send){var z=$("sent"+t.dataset.send);z.textContent="→ In the product this goes to an admin for approval and is logged. Nothing changed in this demo.";z.hidden=false;var box=t.closest(".adv");track("demo_action_send",{action:box&&box.querySelector("h4")?box.querySelector("h4").textContent:""})}
+    else if(t.dataset.see){var a=ACTS[+t.dataset.see];$("p-pools").hidden=false;line(a.p,a.l)}
+    else if(t.dataset.inv){var iv=INV[+t.dataset.inv];if(iv.d)drill(iv.d);else{$("p-pools").hidden=false;pools(0,-1);track("demo_drill",{drill:iv.name});$("p-pools").scrollIntoView({behavior:motion(),block:"start"})}}
+    else if(t.dataset.team){
+      if(S.drill&&S.drill.people){
+        drill(S.drill,{team:t.dataset.team,scroll:false});
+        var block=document.querySelector(".person-block");
+        if(block && !S.touring) block.scrollIntoView({behavior:motion(),block:"start"});
+      }
+    }
+    else if(t.dataset.send){var box=t.closest(".adv");var z=box&&box.querySelector(".said");if(z){z.textContent="→ In the product this goes to an admin for approval and is logged. Nothing changed in this demo.";z.hidden=false;}track("demo_action_send",{action:box&&box.querySelector("h4")?box.querySelector("h4").textContent:""})}
     else if(t.dataset.ap){var s=$("said"+t.dataset.ap);s.textContent="→ In the product this goes to an admin for approval and is logged. Nothing changed in this demo.";s.hidden=false}
     else if(t.dataset.l){var p=t.dataset.l.split("-");line(+p[0],+p[1])}
     else if(t.matches("tr.pool")){var i=+t.dataset.p;pools(S.op===i?-1:i,-1)}
   });
 
-  streaks();portfolio();kpis();chart();acts();pools(-1,-1);if(S.open)unlock();ui();bot(0);track("demo_open");
+  streaks();portfolio();kpis();chart();acts();pools(-1,-1);track("demo_open");
+  if(tourSaved()){ui();bot(0);} else showIntro();
 })();
 
 </script>
