@@ -138,6 +138,14 @@ svg text{font-family:'IBM Plex Mono',monospace}
 .tour-follow{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-top:12px;width:100%}
 .row input:disabled,.send:disabled{opacity:1}
 .tour-follow textarea{width:100%;background:#ffffff;border:1px solid var(--line);border-radius:4px;color:var(--hi);font-family:var(--sans);font-size:13px;line-height:1.45;padding:9px 11px;resize:vertical;min-height:72px}
+.callouts{position:fixed;inset:0;z-index:55;pointer-events:none}
+#callout-lines{position:absolute;inset:0;width:100%;height:100%}
+#callout-lines path{fill:none;stroke:var(--blue);stroke-width:1.5;stroke-dasharray:4 4}
+#callout-lines circle{fill:var(--blue);stroke:#ffffff;stroke-width:2}
+.callout{position:absolute;pointer-events:auto;display:flex;align-items:center;gap:12px;text-align:left;background:#ffffff;border:1px solid var(--blue);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.16);padding:10px 14px;font-family:var(--sans);font-size:14px;font-weight:600;line-height:1.3;color:var(--hi);cursor:pointer}
+.callout:hover,.callout:focus-visible{background:#f2f5fd}
+.callout svg{width:18px;height:18px;flex:none;color:var(--blue)}
+.callout-bar{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);pointer-events:auto;display:flex;align-items:center;gap:12px;background:#ffffff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.16);padding:10px 12px 10px 16px;font-size:13px;color:var(--body);white-space:nowrap}
 .coach{position:fixed;z-index:60;width:340px;max-width:calc(100vw - 24px);background:#ffffff;border:1px solid var(--blue);border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.18);padding:16px 18px;font-size:14px;line-height:1.5;color:var(--text)}
 .coach h3{margin:4px 0 6px;font-size:16px;font-weight:600;color:var(--hi);line-height:1.3}
 .coach p{margin:0}
@@ -186,6 +194,15 @@ body.tour-dim .canvas .tour-on .card{opacity:1}
   <div class="status"><a class="link" href="/">← Back to deltav.info</a><span class="lab">→ ROI ΔV · FY26 · 3 investments</span><span class="tag" id="tour-connect">Your data · MCP</span><span class="tag">Scripted demo</span></div>
 </header>
 
+<div class="callouts" id="callouts" hidden>
+  <svg id="callout-lines" aria-hidden="true"></svg>
+  <div id="callout-labels"></div>
+  <div class="callout-bar">
+    <span>Five things this does. Select a callout for detail.</span>
+    <button type="button" class="btn p" data-overview="walk">Walk me through</button>
+    <button type="button" class="btn" data-overview="close">Start exploring</button>
+  </div>
+</div>
 <div class="coach" id="coach" role="dialog" aria-label="Product tour" hidden></div>
 
 <div class="shell">
@@ -567,30 +584,30 @@ body.tour-dim .canvas .tour-on .card{opacity:1}
   function clearHighlight(){document.querySelectorAll(".tour-on").forEach(function(el){el.classList.remove("tour-on");});}
   var VOICE=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
   var STEPS=[
-    {name:"ask",title:"Ask the agent",
+    {name:"ask",title:"Ask the agent",label:"Ask the agent<br>typed or by voice",anchor:function(){var r=$("tour-ask").getBoundingClientRect();return {x:r.right-40,y:r.top+8,dx:70,dy:-70};},
      html:"This is a chat agent, not a dashboard. Ask about your AI spend in plain language"+(VOICE?", typed or out loud":"")+". It answers by calling tools over your cost and outcome data, and never reads raw records.",
      targets:function(){return [$("tour-ask")];}},
-    {name:"visuals",title:"Answers become visuals",
+    {name:"visuals",title:"Answers become visuals",label:"Answers become<br>charts and tables",anchor:function(){var r=$("tour-portfolio").getBoundingClientRect();return {x:r.left+r.width*.2,y:r.bottom-6,dx:-150,dy:26};},
      html:"Each answer pins a chart or table to the canvas. Everything on this side was built from chat: ROI by investment, payback, and engineering usage by team and by person.",
      prepare:function(){drill(INV[1].d,{team:"Support engineering",scroll:false});},
      targets:function(){return [$("tour-portfolio"),$("invs")];}},
-    {name:"trace",title:"Every number opens to its source",
+    {name:"trace",title:"Every number opens to its source",label:"Trace any number<br>to its source record",anchor:function(){var c=document.querySelectorAll("#invs .inv")[1],r=(c||$("invs")).getBoundingClientRect();return {x:r.left+110,y:r.top+r.height*.42,dx:50,dy:34};},
      html:"Click a number to see its formula and the records behind it. This <b>$575k</b> saving is six position records in the HR system, listed one by one, so finance can check it.",
      prepare:function(){$("p-pools").hidden=false;line(0,0);},
      targets:function(){return [$("p-pools"),$("p-drill")];}},
-    {name:"act",title:"Push a change out",
+    {name:"act",title:"Push a change out",label:"Push changes<br>to their owners",anchor:function(){var r=$("p-act").getBoundingClientRect();return {x:r.left+r.width*.62,y:r.top+28,dx:40,dy:44};},
      html:"It ranks what to change next, with a dollar value and an owner on each. <b>Send for approval</b> passes the change to its owner and logs it.",
      prepare:function(){$("p-act").hidden=false;},
      targets:function(){return [$("p-act")];}},
-    {name:"connect",title:"Your data, your tools",
-     html:"Delta-V connects to the systems you already run: AI and cloud billing, HR, ticketing, identity and source control, however messy the mapping. The same data is served through the Delta-V <b>MCP server</b>, so you can use the BI tool or AI assistant you already have instead of this screen.",
+    {name:"connect",title:"Your data, your tools, your brand",label:"Your data, your tools<br>and your brand, via MCP",anchor:function(){var r=$("tour-connect").getBoundingClientRect();return {x:r.left+r.width/2,y:r.bottom-2,dx:-330,dy:34};},
+     html:"Delta-V connects to the systems you already run: AI and cloud billing, HR, ticketing, identity and source control, however messy the mapping. The same data is served through the Delta-V <b>MCP server</b>, so you can use the BI tool or AI assistant you already have instead of this screen. This screen can also carry your brand: your logo, colors and domain.",
      targets:function(){return [$("tour-connect")];}},
     {name:"useful",targets:function(){return [];}}
   ];
   var N=STEPS.length;
   function narrow(){return window.matchMedia("(max-width:900px)").matches;}
   function place(){
-    if(coach.hidden)return;
+    if(coach.hidden||S.late)return;
     var step=STEPS[S.tourStep-1],t=step&&step.targets?step.targets()[0]:null;
     coach.className="coach";coach.style.left=coach.style.top="";
     if(narrow())return;
@@ -604,6 +621,44 @@ body.tour-dim .canvas .tour-on .card{opacity:1}
     else if(r.top-g-ch>=12){left=clamp(r.right-cw,12,vw-cw-12);top=r.top-g-ch;}
     else{coach.className="coach corner";return;}
     coach.style.left=left+"px";coach.style.top=top+"px";
+  }
+  var layer=$("callouts");
+  var SPARK='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 2l1.8 5.6L17 9.5l-5.2 1.9L10 17l-1.8-5.6L3 9.5l5.2-1.9L10 2zm8 11l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9L18 13z"/></svg>';
+  function layout(){
+    if(layer.hidden)return;
+    if(narrow()){layer.hidden=true;showStep(1);return;}
+    var vw=window.innerWidth,vh=window.innerHeight,lines="";
+    STEPS.forEach(function(st,i){
+      if(!st.anchor)return;
+      var el=$("callout-"+i),a=st.anchor(),w=el.offsetWidth,h=el.offsetHeight;
+      var x=Math.max(12,Math.min(a.x+a.dx,vw-w-12)),y=Math.max(12,Math.min(a.y+a.dy,vh-h-84));
+      el.style.left=x+"px";el.style.top=y+"px";
+      var my=y+h/2,ex=a.x<x?x:(a.x>x+w?x+w:a.x),ey=a.x>=x&&a.x<=x+w?(a.y<y?y:y+h):my;
+      lines+='<path d="M'+a.x+' '+a.y+' L'+a.x+' '+ey+' L'+ex+' '+ey+'"/><circle cx="'+a.x+'" cy="'+a.y+'" r="5"/>';
+    });
+    $("callout-lines").innerHTML=lines;
+  }
+  function overview(){
+    S.touring=true;S.tourStep=0;
+    coach.hidden=true;clearHighlight();
+    $("p-act").hidden=false;
+    document.body.classList.add("touring","tour-dim");
+    $("callout-labels").innerHTML=STEPS.map(function(st,i){return st.anchor?'<button type="button" class="callout" id="callout-'+i+'" data-callout="'+i+'">'+SPARK+'<span>'+st.label+'</span></button>':'';}).join("");
+    layer.hidden=false;ui();
+    window.scrollTo(0,0);var cv=document.querySelector(".canvas");if(cv)cv.scrollTop=0;
+    layout();
+    var first=layer.querySelector("[data-overview=walk]");if(first)first.focus({preventScroll:true});
+  }
+  var askTimer=0;
+  function askLater(){
+    clearTimeout(askTimer);
+    askTimer=setTimeout(function(){
+      if(S.touring||S.useful)return;
+      S.touring=true;S.tourStep=N;S.late=true;
+      coach.innerHTML=questionHTML();coach.hidden=false;coach.className="coach corner";
+      var b=coach.querySelector("[data-tour=back]");if(b)b.remove();
+      track("demo_tour_step",{step:N,name:"useful",late:true});
+    },45000);
   }
   function nav(n){
     return '<div class="tour-actions"><button type="button" class="btn p" data-tour="next">'+(n===N-1?"Last step":"Next")+'</button>'+
@@ -631,7 +686,8 @@ body.tour-dim .canvas .tour-on .card{opacity:1}
   function showStep(n){
     var step=STEPS[n-1];
     if(!step) return;
-    S.touring=true;S.tourStep=n;
+    S.touring=true;S.tourStep=n;S.late=false;
+    layer.hidden=true;
     document.body.classList.add("touring");
     if(step.prepare) step.prepare();
     clearHighlight();
@@ -650,19 +706,21 @@ body.tour-dim .canvas .tour-on .card{opacity:1}
   function startTour(replay){
     if(S.touring) return;
     S.useful="";S.tourStarted=true;
+    clearTimeout(askTimer);
     track("demo_tour_start",{replay:!!replay});
-    showStep(1);
+    if(narrow()) showStep(1); else overview();
   }
   function endTour(){
     saveTour();
-    S.touring=false;S.tourStep=0;
+    S.touring=false;S.tourStep=0;S.late=false;
+    layer.hidden=true;
     coach.hidden=true;coach.innerHTML="";
     clearHighlight();
     document.body.classList.remove("touring","tour-dim");
     ui();
     if(narrow()) window.scrollTo({top:0,behavior:motion()});
   }
-  function skipTour(){track("demo_tour_skip",{step:S.tourStep});endTour();}
+  function skipTour(){track("demo_tour_skip",{step:S.tourStep});var answered=S.useful;endTour();if(!answered)askLater();}
   function finishTour(){track("demo_tour_finish");endTour();}
   function choose(answer){
     track("demo_useful",{answer:answer});
@@ -686,8 +744,13 @@ body.tour-dim .canvas .tour-on .card{opacity:1}
     finishTour();
   }
   $("replay").addEventListener("click",function(){startTour(true);});
-  window.addEventListener("resize",place);
-  window.addEventListener("scroll",place,true);
+  window.addEventListener("resize",function(){place();layout();});
+  window.addEventListener("scroll",function(){place();layout();},true);
+  layer.addEventListener("click",function(e){
+    var c=e.target.closest("[data-callout]"),o=e.target.closest("[data-overview]");
+    if(c){track("demo_tour_callout",{name:STEPS[+c.dataset.callout].name});showStep(+c.dataset.callout+1);}
+    else if(o){if(o.dataset.overview==="walk")showStep(1);else skipTour();}
+  });
   document.addEventListener("keydown",function(e){
     if(e.key==="Escape" && S.touring){e.preventDefault();if(S.tourStep===N&&S.useful)finishTour();else skipTour();}
   });
