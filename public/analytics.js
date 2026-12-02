@@ -1,5 +1,8 @@
 // Site analytics (PostHog). Loaded on every page with:
-//   <script src="/analytics.js" defer></script>
+//   <script src="/analytics.js?v=YYYYMMDD" defer></script>
+// Cloudflare caches this file at the edge and in browsers for hours. Change
+// the ?v= value on every page whenever this file changes, or visitors keep
+// running the old copy.
 //
 // The project token is found in PostHog under Project settings. It is public
 // by design, so it is safe to commit. If it is empty, nothing loads.
