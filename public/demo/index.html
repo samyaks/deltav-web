@@ -50,6 +50,12 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 .row{display:flex;gap:8px}
 .row input{flex:1;min-width:0;background:#ffffff;border:1px solid var(--line);border-radius:4px;color:var(--hi);font-family:var(--sans);font-size:12.5px;padding:9px 11px}
 .send{font-family:var(--mono);font-size:10px;letter-spacing:.14em;background:var(--hi);color:#fafaf9;border:0;border-radius:4px;padding:0 14px;font-weight:600}
+.mic{display:flex;align-items:center;gap:9px;width:100%;min-height:44px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--blue);background:rgba(47,95,208,.07);border:1px solid var(--blue);border-radius:6px;padding:10px 13px}
+.mic .badge{margin-left:auto}
+.mic:hover{background:rgba(47,95,208,.14)}
+.mic[aria-pressed=true]{color:#ffffff;background:var(--coral);border-color:var(--coral)}
+.mic[aria-pressed=true] .badge{display:none}
+.mic:disabled{opacity:.45}
 .link{background:none;border:0;padding:0;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
 .link:hover{color:var(--hi)}
 .canvas{position:relative;padding:14px 18px 60px;min-width:0;overflow:hidden}
@@ -180,10 +186,12 @@ body.tour-dim .canvas .tour-on .card{opacity:1}
     <div class="ask" id="tour-ask">
       <div class="lab" id="next-lab" style="color:var(--faint)">Try next</div>
       <button type="button" class="chip" id="chip"></button>
+      <button type="button" class="mic" id="mic" aria-pressed="false" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="mic-label">Ask by voice</span><span class="badge b">New</span></button>
       <div class="row">
         <input id="ask" type="text" placeholder="Ask about ROI (demo is scripted)" aria-label="Ask about ROI">
         <button type="button" class="send" id="send">SEND</button>
       </div>
+      <div class="lab" id="mic-note" style="color:var(--blue)" aria-live="polite" hidden></div>
       <div class="ask-links">
         <button type="button" class="link" id="replay" hidden>Replay tour</button>
         <button type="button" class="link" id="reset" hidden>↺ Restart demo</button>
@@ -451,10 +459,11 @@ body.tour-dim .canvas .tour-on .card{opacity:1}
     if(S.step<CHIPS.length) $("chip").textContent=CHIPS[S.step];
     $("reset").hidden=S.touring || S.step===0;
     $("replay").hidden=S.touring;
-    $("ask").disabled=S.touring;$("send").disabled=S.touring;
+    $("ask").disabled=S.touring;$("send").disabled=S.touring;$("mic").disabled=S.touring;
   }
   function advance(){
     if(S.busy||S.touring||S.step>=CHIPS.length)return;
+    quiet();
     var n=S.step+1;
     say('<div class="lab">You</div><p>'+CHIPS[S.step]+'</p>',"user");S.step=n;$("ask").value="";ui();bot(n);
   }
@@ -467,9 +476,80 @@ body.tour-dim .canvas .tour-on .card{opacity:1}
     clearHighlight();document.body.classList.remove("tour-dim","touring");
     setMode("all");pools(-1,-1);kpis();acts();ui();bot(0);window.scrollTo(0,0);
   }
-  $("chip").addEventListener("click",advance);$("send").addEventListener("click",advance);
-  $("ask").addEventListener("keydown",function(e){if(e.key==="Enter")advance()});
+  function typed(){var q=$("ask").value.replace(/^\s+|\s+$/g,"");if(q)ask(q,false);else advance();}
+  $("chip").addEventListener("click",advance);$("send").addEventListener("click",typed);
+  $("ask").addEventListener("keydown",function(e){if(e.key==="Enter")typed()});
   $("reset").addEventListener("click",reset);
+
+  /* ask in your own words, typed or spoken. The demo stays scripted: a question
+     is matched to the closest prepared answer. */
+  var TOPICS=[
+    {name:"tour",words:["tour","walk me through","walkthrough","show me around","guide me"]},
+    {name:"hard",bot:4,words:["hard saving","hard only","hard-only","cfo","finance count","conservative","worst case"]},
+    {name:"records",bot:3,words:["come from","source","record","trace","audit","prove","evidence","cost pool","behind the number","432"]},
+    {name:"actions",bot:2,words:["change","recommend","should we","what next","do next","action","improve","save more","cut","optimi"]},
+    {name:"coding",words:["coding","engineer","developer","team","seat","pull request","who is using","who's using","person","people","copilot","cursor"]},
+    {name:"support",bot:1,words:["support","assistant","paying off","pay off","payback","break even","break-even","ticket"]},
+    {name:"portfolio",bot:0,words:["portfolio","overview","overall","total","how much","spend","roi","return","summary","everything"]}
+  ];
+  var CODING_TEXT="Coding tools cost <b>$310k</b> a year across 140 seats. Platform merges a pull request for <b>$37</b>; Support engineering pays <b>$141</b> and has 9 seats nobody has used in 30 days. The breakdown by team is on the canvas, and you can open a team to see it by person.";
+  var HELP_TEXT="This demo answers a few prepared questions. Try asking: is the support assistant paying off, what should we change, where did the savings come from, how are engineering teams using coding tools, or count hard savings only.";
+  function matchTopic(q){
+    var t=" "+q.toLowerCase().replace(/[^a-z0-9$' -]/g," ")+" ",best=null,score=0;
+    TOPICS.forEach(function(tp){var n=0;tp.words.forEach(function(w){if(t.indexOf(w)>-1)n+=w.indexOf(" ")>-1?2:1;});if(n>score){score=n;best=tp;}});
+    return best;
+  }
+  function plain(html){var d=document.createElement("div");d.innerHTML=html;return d.textContent||"";}
+  function speak(html){
+    try{
+      if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
+      window.speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(plain(html).replace(/\$(\d[\d,.]*)k/g,"$1 thousand dollars").replace(/\$(\d[\d,.]*)M/g,"$1 million dollars"));
+      u.rate=1.05;window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  function quiet(){try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}}
+  function ask(q,byVoice){
+    if(S.busy||S.touring)return;
+    q=String(q).slice(0,200);
+    var tp=matchTopic(q),safe=q.replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});
+    say('<div class="lab">You'+(byVoice?" · voice":"")+'</div><p>'+safe+'</p>',"user");
+    $("ask").value="";
+    track("demo_ask",{matched:tp?tp.name:"none",voice:!!byVoice,text:q});
+    if(!tp){say('<p>'+HELP_TEXT+'</p>');if(byVoice)speak(HELP_TEXT);return;}
+    if(tp.name==="tour"){S.tourStarted=true;track("demo_tour_start",{replay:true});showIntro();return;}
+    if(tp.name==="coding"){
+      say('<div class="tools"><span class="tool">get_investment()</span></div><p>'+CODING_TEXT+'</p>');
+      drill(INV[1].d);if(byVoice)speak(CODING_TEXT);return;
+    }
+    if(tp.bot===0)setMode("all");
+    if(tp.bot>S.step)S.step=tp.bot;
+    ui();bot(tp.bot);if(byVoice)speak(BOT[tp.bot].text);
+  }
+  (function(){
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$("mic"),note=$("mic-note"),rec=null,on=false;
+    if(!SR)return;
+    mic.hidden=false;
+    function show(msg){note.textContent=msg||"";note.hidden=!msg;}
+    function stop(){on=false;mic.setAttribute("aria-pressed","false");$("mic-label").textContent="Ask by voice";}
+    mic.addEventListener("click",function(){
+      if(S.touring)return;
+      if(on&&rec){try{rec.stop();}catch(e){}stop();show("");return;}
+      quiet();
+      try{
+        rec=new SR();rec.lang="en-US";rec.interimResults=false;rec.maxAlternatives=1;
+        rec.onresult=function(e){var t=e.results&&e.results[0]&&e.results[0][0]?e.results[0][0].transcript:"";stop();show("");if(t)ask(t,true);};
+        rec.onerror=function(e){
+          stop();var err=e&&e.error||"unknown";
+          show(err==="not-allowed"||err==="service-not-allowed"?"Microphone is blocked. Type your question instead.":err==="no-speech"?"I didn't catch that. Tap the mic and try again.":"Voice isn't available right now. Type your question instead.");
+          track("demo_voice_error",{error:err});
+        };
+        rec.onend=function(){if(on){stop();show("");}};
+        rec.start();on=true;mic.setAttribute("aria-pressed","true");$("mic-label").textContent="Listening… tap to stop";show("Try: is the support assistant paying off?");
+        track("demo_voice_start");
+      }catch(e){stop();show("Voice isn't available right now. Type your question instead.");track("demo_voice_error",{error:"start_failed"});}
+    });
+  })();
 
   /* copilot tour */
   var TOUR_KEY="dv_tour_done";
@@ -506,6 +586,7 @@ body.tour-dim .canvas .tour-on .card{opacity:1}
         '</div>'+
       '</div>';
   }
+  var VOICE=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
   var STEPS=[
     {name:"portfolio",html:"Start here. All AI spend and what it returned, in one view: <b>$720k</b> a year across three investments, <b>111%</b> ROI on the two that can be measured. The third is marked not measurable yet, so it is never hidden inside an average.",targets:function(){return [$("tour-portfolio"),$("invs")];}},
     {name:"coding",html:"Engineering usage, by team and by person. You see who has a seat, who is active, and what each team ships for the spend. Platform merges a pull request for <b>$37</b>. Support engineering has <b>9 seats</b> nobody has used in 30 days.",prepare:function(){drill(INV[1].d,{team:"Support engineering",scroll:false});},targets:function(){return [$("p-drill")];}},
@@ -535,7 +616,7 @@ body.tour-dim .canvas .tour-on .card{opacity:1}
     targets.forEach(function(el){if(!el)return;el.classList.add("tour-on");any=true;});
     document.body.classList.toggle("tour-dim",any);
     ui();
-    tourSay(n===6?questionHTML():'<div class="lab tour-count">'+n+' / 6</div><p>'+step.html+'</p>'+tourNav());
+    tourSay(n===6?questionHTML():'<div class="lab tour-count">'+n+' / 6</div><p>'+step.html+(step.name==="ask"&&VOICE?" In this demo you can also talk to it: after the tour, tap <b>Ask by voice</b> and ask your question out loud.":"")+'</p>'+tourNav());
     track("demo_tour_step",{step:n,name:step.name});
     var focusEl=document.querySelector(n===6?".tour-current .tour-h":".tour-current [data-tour=next]");
     if(focusEl) focusEl.focus({preventScroll:true});
