@@ -652,6 +652,7 @@ body.tour-dim .canvas .tour-on .card{opacity:1}
   var askTimer=0;
   function askLater(){
     clearTimeout(askTimer);
+    try{if(localStorage.getItem("dv_useful_done")==="1")return;}catch(e){}
     askTimer=setTimeout(function(){
       if(S.touring||S.useful)return;
       S.touring=true;S.tourStep=N;S.late=true;
@@ -726,6 +727,7 @@ body.tour-dim .canvas .tour-on .card{opacity:1}
     track("demo_useful",{answer:answer});
     S.useful=answer;
     saveTour(); /* answered: do not replay the tour on the next visit */
+    try{localStorage.setItem("dv_useful_done","1");}catch(e){}
     var yn=coach.querySelector("[data-tour-yn]");
     var follow=coach.querySelector("[data-tour-follow]");
     var lab=coach.querySelector("[data-tour-label]");
