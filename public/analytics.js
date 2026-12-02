@@ -9,12 +9,15 @@
 // Do not add a public/404.html. Cloudflare Pages serves the home page for
 // unknown paths and leaves the path in the address bar; that is what makes
 // personal outreach links like /KyleA work without per-person redirects.
+// /demo/<word> is a real route (see public/_redirects). Its word is the
+// outreach code for a demo landing. The word "index" is ignored.
 
 (function () {
   const PROJECT_TOKEN = "phc_qoV2gvEbFK8KiyuVPGoTeVd8xdpTfbj8hqH92e9cKnmW";
   const API_HOST = "https://us.i.posthog.com"; // EU projects: https://eu.i.posthog.com
   const LIVE_HOSTS = ["deltav.info", "www.deltav.info"];
   const PATH_CODE = /^\/([A-Za-z0-9]{2,40})\/?$/;
+  const DEMO_CODE = /^\/demo\/([A-Za-z0-9]{2,40})\/?$/;
 
   const queue = [];
   let ready = false;
@@ -50,19 +53,25 @@
     }
   }
 
-  // Personal outreach: /KyleA serves the home page with the path still in the bar.
-  // Prefer ?utm_content= when present; otherwise take the path segment as typed.
+  // Personal outreach. /KyleA serves the home page. /demo/atlas serves the demo.
+  // The path stays in the bar. Prefer ?utm_content= when present; otherwise
+  // take the path segment as typed.
   const path = window.location.pathname;
   const utmContent = new URLSearchParams(window.location.search).get("utm_content");
-  const onHome = document.body && document.body.getAttribute("data-page") === "home";
-  const pathMatch = onHome ? path.match(PATH_CODE) : null;
-  const pathCode = pathMatch ? pathMatch[1] : "";
+  const page = document.body && document.body.getAttribute("data-page");
+  const homeMatch = page === "home" ? path.match(PATH_CODE) : null;
+  const demoMatch = page === "demo" ? path.match(DEMO_CODE) : null;
+  let pathCode = homeMatch ? homeMatch[1] : "";
+  let landing = pathCode ? "home" : "";
+  if (!pathCode && demoMatch && demoMatch[1].toLowerCase() !== "index") {
+    pathCode = demoMatch[1];
+    landing = "demo";
+  }
   const outreachCode = utmContent || pathCode || "";
 
   if (outreachCode) saveOutreach(outreachCode);
 
-  // Campaign tags from the landing URL, kept for the session. The demo gate
-  // reads these on submit, including after the visitor moves to another page.
+  // Campaign tags from the landing URL, kept for the session.
   const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
   const params = new URLSearchParams(window.location.search);
   let storedUtm = {};
@@ -90,8 +99,23 @@
   if (pathCode) {
     window.deltavAnalytics.track("outreach_link_opened", {
       outreach_code: outreachCode,
+      landing: landing,
     });
   }
+
+  // Time on page for visits that never tap anything, including sessions with
+  // no recording. Skip a mark when the tab is hidden at that moment.
+  const aliveAt = [5, 15, 30, 60, 120, 300];
+  function armPageAlive() {
+    aliveAt.forEach((seconds) => {
+      window.setTimeout(() => {
+        if (document.visibilityState !== "visible") return;
+        window.deltavAnalytics.track("page_alive", { seconds });
+      }, seconds * 1000);
+    });
+  }
+  if (document.readyState === "complete") armPageAlive();
+  else window.addEventListener("load", armPageAlive);
 
   const registerCode = outreachCode || readStoredOutreach();
 
@@ -119,8 +143,10 @@
     };
 
     // Register before the first pageview so outreach_code is on that event too.
+    // capture_pageview: false also turns off $pageleave, so turn that back on.
     if (registerCode) {
       options.capture_pageview = false;
+      options.capture_pageleave = true;
       options.loaded = function (posthog) {
         posthog.register({ outreach_code: registerCode });
         posthog.capture("$pageview");
@@ -137,6 +163,13 @@
 
   // Funnel clicks. One listener for the whole page.
   document.addEventListener("click", function (event) {
+    const cta = event.target.closest && event.target.closest("[data-demo-cta]");
+    if (cta) {
+      window.deltavAnalytics.track("demo_cta_click", {
+        position: cta.getAttribute("data-demo-cta") || "",
+      });
+    }
+
     const link = event.target.closest && event.target.closest("a[href]");
     if (!link) return;
 

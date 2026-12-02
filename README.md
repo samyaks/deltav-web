@@ -6,6 +6,8 @@ Marketing site for Delta-V: a home page for software and AI companies, plus the 
 public/                 everything that gets published
   index.html            home page (software and AI companies)
   home.css              home page styles; accent and statement colours are CSS variables
+  demo/index.html       product demo, also served at /demo/<word>
+  demo-gate.css         home-page demo section and the links that open /demo/
   white-paper/          white paper: the AI question software companies can't answer yet
   guides/               the two guides linked from the home page
   article.css           shared styles for the white paper and the guides
@@ -43,6 +45,8 @@ python3 -m http.server 8080 --directory public
 ```
 
 Or, with Node 18 or later, `npm run dev`. Then open http://localhost:8080. Edit files in `public/` and refresh the browser to see changes.
+
+Personal demo links such as http://localhost:8080/demo/atlas serve the demo and keep the word in the address bar. `npm run dev` applies that one rule itself. `/demo-access` redirects to `/demo/`. On Cloudflare Pages the same routes live in `public/_redirects`.
 
 ## CSV intake (Harvey, Legora, Everlaw, Clio)
 

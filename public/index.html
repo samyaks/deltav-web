@@ -18,9 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/home.css">
 <link rel="stylesheet" href="/demo-gate.css">
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script src="/analytics.js" defer></script>
-<script src="/demo-gate.js" defer></script>
 </head>
 <body id="top" data-page="home">
 
@@ -55,42 +53,17 @@
       <p class="lede">See what every AI dollar returns. Then move your spend to where it pays off.</p>
       <div class="hero-actions">
         <a class="btn" href="/talk?from=book-20-minutes">Talk to us</a>
-        <a class="demo-cta demo-cta--line" href="#demo" data-demo-cta="hero">See the demo</a>
+        <a class="demo-cta demo-cta--line" href="/demo/" data-demo-cta="hero">See the demo</a>
       </div>
     </div>
   </section>
 
   <section class="demo demo-gate" id="demo" aria-labelledby="demo-h">
     <div>
-      <span class="tag">Product demo · 3 minutes</span>
+      <span class="tag">Product demo · 2 minutes</span>
       <h1 id="demo-h">See what your AI spend returned, and what to change next</h1>
       <p class="sub">A walkthrough on sample data. You get the ROI of each AI investment, the specific changes that would raise it with a dollar value on each, and the records behind every number.</p>
-
-      <form class="form" id="demo-gate-form" data-demo-gate data-demo-source="demo" novalidate>
-        <label class="lab" for="em">Work email</label>
-        <div class="frow">
-          <input id="em" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@company.com" required maxlength="254" aria-describedby="er fn">
-          <button type="submit" class="go" id="go">Open the demo</button>
-        </div>
-        <div class="err" id="er" role="alert"></div>
-        <div data-turnstile></div>
-        <div class="honeypot" aria-hidden="true">
-          <label for="demo-website">Website</label>
-          <input id="demo-website" name="website" type="text" tabindex="-1" autocomplete="off">
-        </div>
-        <p class="fine" id="fn">No call needed.</p>
-      </form>
-
-      <div class="ok" data-demo-success hidden>
-        <b>You're in. Opening the demo…</b>
-        <a href="/demo/">Open it now ›</a>
-      </div>
-
-      <div class="ok" data-demo-returning hidden>
-        <b>Welcome back.</b>
-        <p class="fine">You already have access on this device.</p>
-        <a href="/demo/">Open the demo ›</a>
-      </div>
+      <a class="enter" href="/demo/">Open the demo ›</a>
     </div>
 
     <div class="pv" aria-hidden="true">
@@ -266,7 +239,7 @@
       <p class="note">Support costs 3x more per PR than the other teams</p>
       <div class="demo-strip">
         <p>See this on sample data.</p>
-        <a class="demo-cta demo-cta--line" href="#demo" data-demo-cta="return">Open the demo</a>
+        <a class="demo-cta demo-cta--line" href="/demo/" data-demo-cta="return">Open the demo</a>
       </div>
     </div>
   </section>
@@ -303,7 +276,7 @@
 
   <section class="demo-close" aria-labelledby="demo-close-h">
     <h2 id="demo-close-h">See what your AI spend returned, and what to change next</h2>
-    <a class="demo-cta demo-cta--solid" href="#demo" data-demo-cta="closing">Open the demo</a>
+    <a class="demo-cta demo-cta--solid" href="/demo/" data-demo-cta="closing">Open the demo</a>
   </section>
 
   <section id="guides" class="band band--cards" aria-labelledby="white-papers">

@@ -1,3 +1,12 @@
 # Private ops dashboard for SK and Samyak lives at /Dash/ (Cloudflare Access gates it).
 /dash   /Dash/  301
 /Dash   /Dash/  301
+
+# Personal demo links keep the word in the address bar and serve the demo.
+# The trailing-slash form is separate so /demo/atlas/ does not fall through to the home page.
+/demo/:code /demo/ 200
+/demo/:code/ /demo/ 200
+
+# Retired email gate.
+/demo-access /demo/ 302
+/demo-access/ /demo/ 302
